@@ -1,17 +1,21 @@
 package com.axweb.calculadora;
 
+import android.annotation.SuppressLint;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.SeekBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+
+import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -31,27 +35,61 @@ public class MainActivity extends AppCompatActivity {
         Button buttonClear = findViewById(R.id.button_clear);
         Button buttonCalculate = findViewById(R.id.button_calculate);
         TextView textViewHeight = findViewById(R.id.textview_height);
+        TextView textViewResult = findViewById(R.id.textview_result);
 
-       seekBarHeight.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-           @Override
-           public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-               textViewHeight.setText(progress + " cm");
-           }
-           @Override
-           public void onStartTrackingTouch(SeekBar seekBar) {
+        buttonCalculate.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                try {
+                    String weightText = editTextWeight.getText().toString();
+                    double height = (double) seekBarHeight.getProgress() / 100;
 
-           }
-           @Override
-           public void onStopTrackingTouch(SeekBar seekBar) {
+                    if (height <= 0) {
+                        Toast.makeText(getApplicationContext(), R.string.msg_validation_height, Toast.LENGTH_SHORT).show();
+                    } else {
+                        double weight = Double.parseDouble(weightText);
+                        double result = weight / (height * height);
+                        textViewResult.setText(String.format(Locale.getDefault(), "IMC: %.2f", result));
+                        textViewResult.setVisibility(View.VISIBLE);
+                    }
 
-           }
-       });
+                } catch (Exception e) {
+                    Toast.makeText(getApplicationContext(), R.string.msg_validation_weight, Toast.LENGTH_SHORT).show();
+                }
 
-       buttonClear.setOnClickListener(new View.OnClickListener() {
+            }
+        });
+
+        seekBarHeight.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                textViewHeight.setText(progress + " cm");
+                textViewHeight.setVisibility(View.VISIBLE);
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {
+
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {
+
+            }
+        });
+
+        buttonClear.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 editTextWeight.setText("");
                 seekBarHeight.setProgress(0);
+                textViewResult.setText("");
+
+                textViewResult.setVisibility(View.GONE);
+                textViewHeight.setVisibility(View.GONE);
+
+
             }
         });
     }
